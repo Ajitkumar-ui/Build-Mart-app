@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Supplier Price Comparison (Demonstration Sample Rates)</h2>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <select name="product_id" class="form-select" onchange="this.form.submit()">
+      {% for p in products %}
+        <option value="{{ p.product_id }}" {% if p.product_id == selected_id %}selected{% endif %}>{{ p.product_name }} ({{ p.brand }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="sort" class="form-select" onchange="this.form.submit()">
+      <option value="lowest">Lowest Price First</option>
+      <option value="highest" {% if request.args.get('sort') == 'highest' %}selected{% endif %}>Highest Price First</option>
+    </select>
+  </div>
+</form>
+<table class="table table-bordered bg-white">
+  <thead class="table-light">
+    <tr><th>Supplier</th><th>City</th><th>Brand</th><th>Availability</th><th>Sample Price</th></tr>
+  </thead>
+  <tbody>
+    {% for o in offers %}
+    <tr>
+      <td>{{ o.supplier_name }}</td>
+      <td>{{ o.city }}</td>
+      <td>{{ o.brand }}</td>
+      <td>{{ o.availability }}</td>
+      <td class="fw-bold">₹{{ "%.2f"|format(o.price) }} / {{ o.unit }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

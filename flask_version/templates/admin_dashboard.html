@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Administrator Dashboard</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3">Customers: <strong>{{ stats.customers }}</strong></div></div>
+  <div class="col-md-3"><div class="card p-3">Materials: <strong>{{ stats.materials }}</strong></div></div>
+  <div class="col-md-3"><div class="card p-3">Suppliers: <strong>{{ stats.suppliers }}</strong></div></div>
+  <div class="col-md-3"><div class="card p-3">Bookings: <strong>{{ stats.bookings }}</strong></div></div>
+</div>
+<table class="table table-bordered bg-white">
+  <thead class="table-light"><tr><th>Code</th><th>Customer</th><th>Supplier</th><th>Total</th><th>Update Status</th></tr></thead>
+  <tbody>
+    {% for b in bookings %}
+    <tr>
+      <td><code>{{ b.booking_code }}</code></td>
+      <td>{{ b.customer_name }}</td>
+      <td>{{ b.supplier_name }}</td>
+      <td>₹{{ "%.2f"|format(b.total_amount) }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_update_status', booking_id=b.booking_id) }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <select name="status" class="form-select form-select-sm">
+            {% for st in stages %}<option value="{{ st }}" {% if b.booking_status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-dark">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
